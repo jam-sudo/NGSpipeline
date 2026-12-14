@@ -25,6 +25,23 @@ env:
   NXF_SINGULARITY_LIBRARYDIR: ${{ github.workspace }}/.singularity
 
 jobs:
+  integrity:
+    name: Assignment integrity and production defaults
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: nf-core/setup-nextflow@893c28b667aedeba26e37f296d260ccc5bc4d914 # v3
+        with:
+          version: "25.10.4"
+      - name: Check assignment and export contracts
+        run: |
+          docker run --rm -e PYTHONDONTWRITEBYTECODE=1 -v "$PWD:/pipeline:ro" -w /pipeline \
+            quay.io/biocontainers/kb-python:0.28.2--pyhdfd78af_2 python3 tests/test_integrity.py
+      - name: Check prebuilt reference and pooling with default thresholds
+        run: |
+          nextflow run . -profile test,docker -c tests/nextflow.config --outdir testing/mini
+          tests/production.sh testing/mini/reference/kb_index testing/production
+
   nf-test-changes:
     name: nf-test-changes
     runs-on: # use GitHub runners
@@ -131,7 +148,7 @@ jobs:
           path: pr-comment-fragment/
 
   confirm-pass:
-    needs: [nf-test]
+    needs: [nf-test, integrity]
     if: always()
     runs-on: # use GitHub runners
       - "ubuntu-latest"

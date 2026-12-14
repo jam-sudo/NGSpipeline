@@ -43,6 +43,26 @@ workflow NGSPIPELINE {
 
     main:
 
+    if (kb_workflow != 'standard') {
+        error("Only --kb_workflow standard is supported")
+    }
+    if (reference_index ? (fasta || gtf) : (!fasta || !gtf)) {
+        error("Provide either --reference_index or both --fasta and --gtf")
+    }
+    def library = file(guides, checkIfExists: true)
+    if (!library.isFile() || !library.size()) { error("Empty or invalid guide library") }
+    if (!reference_index && [fasta, gtf].any { !file(it).isFile() || !file(it).size() }) {
+        error("FASTA and GTF must be nonempty files")
+    }
+    def provenance = [
+        chemistry: chemistry,
+        method: assign_method,
+        min_umi: min_umi,
+        min_ratio: min_ratio,
+        library: java.security.MessageDigest.getInstance('SHA-256').digest(library.bytes).encodeHex().toString(),
+        reference: reference_index ? file(reference_index).name : file(fasta).name + '+' + file(gtf).name,
+        revision: workflow.commitId ?: 'local'
+    ]
     def ch_versions = channel.empty()
     def ch_multiqc_files = channel.empty()
 
@@ -77,20 +97,25 @@ workflow NGSPIPELINE {
     //
     def ch_gex_cells = GEX_QUANT.out.count_dir.map { meta, dir ->
         def f = file("${dir}/counts_filtered/cells_x_genes.barcodes.txt")
-        [ meta, f.exists() ? f : file("${dir}/counts_unfiltered/cells_x_genes.barcodes.txt") ]
+        if (!f.isFile() || !f.size()) { error("Missing filtered GEX barcodes for ${meta.id}") }
+        [ meta, f ]
     }
     def ch_assign_in = GUIDE_QUANT.out.matrix
-        .join(GUIDE_QUANT.out.barcodes)
-        .join(GUIDE_QUANT.out.features)
-        .join(ch_gex_cells)
-    GUIDE_ASSIGN(ch_assign_in, GUIDE_QUANT.out.feature_map, file(guides, checkIfExists: true), assign_method, min_umi, min_ratio)
+        .join(GUIDE_QUANT.out.barcodes, failOnMismatch: true, failOnDuplicate: true)
+        .join(GUIDE_QUANT.out.features, failOnMismatch: true, failOnDuplicate: true)
+        .join(ch_gex_cells, failOnMismatch: true, failOnDuplicate: true)
+    GUIDE_ASSIGN(ch_assign_in, GUIDE_QUANT.out.feature_map, library, assign_method, min_umi, min_ratio)
     ch_multiqc_files = ch_multiqc_files.mix(GUIDE_ASSIGN.out.mqc.map { _meta, f -> f }.flatten())
 
     //
     // MODULE: ALIVE-ready h5ad (counts + assignment; docs/alive_schema.md, 006)
     //
-    def ch_alive_in = GEX_QUANT.out.count_dir.join(GUIDE_ASSIGN.out.assignment)
-    TO_ALIVE_H5AD(ch_alive_in.map { meta, count_dir, assignment -> [ meta, [ meta.id ], count_dir, assignment ] }, keep_nonsingle)
+    def ch_alive_in = GEX_QUANT.out.count_dir.join(GUIDE_ASSIGN.out.assignment, failOnMismatch: true, failOnDuplicate: true)
+    TO_ALIVE_H5AD(ch_alive_in.map { meta, count_dir, assignment -> [ meta, [ meta.id ], count_dir, assignment ] }, keep_nonsingle, provenance)
+
+    ch_samplesheet.map { meta, _gex, _guide -> [meta.id, true] }
+        .join(TO_ALIVE_H5AD.out.h5ad.map { meta, output -> [meta.id, output] }, failOnMismatch: true, failOnDuplicate: true)
+        .subscribe { row -> log.info "[ALIVE] ${row[0]}: ${row[2].name}" }
 
     // Pooled h5ad across samples (GEM groups) for ALIVE: obs index <barcode>-<sample_id>
     def ch_pooled = pool_alive
@@ -98,12 +123,15 @@ workflow NGSPIPELINE {
             .filter { it.size() > 1 }
             .map { rows -> [ [ id: 'pooled' ], rows.collect { it[0].id }, rows.collect { it[1] }, rows.collect { it[2] } ] }
         : channel.empty()
-    TO_ALIVE_H5AD_POOLED(ch_pooled, keep_nonsingle)
+    TO_ALIVE_H5AD_POOLED(ch_pooled, keep_nonsingle, provenance)
 
     //
     // MultiQC custom content: quantifier statistics (kb count run_info.json / inspect.json + matrix dimensions)
     //
-    def ch_kb_mqc = GEX_QUANT.out.count_dir.join(GEX_QUANT.out.dims).join(GUIDE_QUANT.out.count_dir).join(GUIDE_QUANT.out.stats)
+    def ch_kb_mqc = GEX_QUANT.out.count_dir
+        .join(GEX_QUANT.out.dims, failOnMismatch: true, failOnDuplicate: true)
+        .join(GUIDE_QUANT.out.count_dir, failOnMismatch: true, failOnDuplicate: true)
+        .join(GUIDE_QUANT.out.stats, failOnMismatch: true, failOnDuplicate: true)
         .map { meta, gex_dir, dims, guide_dir, gstats -> kbQuantMqc(meta, gex_dir, dims, guide_dir, gstats) }
         .collectFile(name: 'kb_quant_mqc.tsv', keepHeader: true, skip: kbQuantMqcHeaderLines(), newLine: false)
     ch_multiqc_files = ch_multiqc_files.mix(ch_kb_mqc)

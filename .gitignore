@@ -25,3 +25,9 @@ null/
 !/docs/alive_schema.md
 !/docs/images/
 !/docs/images/**
+!/docs/methodology.md
+!/docs/validation.md
+!/docs/benchmarks/
+!/docs/benchmarks/*.tsv
+!/docs/benchmarks/manifest.json
+!/docs/benchmarks/summarize.py

@@ -43,7 +43,7 @@ workflow GUIDE_QUANT {
             def guide_bcs = bcs.readLines().collect { it.trim() } as Set
             def gex_filt  = file("${gex_dir}/counts_filtered/cells_x_genes.barcodes.txt")
             def gex_unf   = file("${gex_dir}/counts_unfiltered/cells_x_genes.barcodes.txt")
-            def cells     = gex_filt.exists() ? (gex_filt.readLines().collect { it.trim() } as Set) : ([] as Set)
+            def cells     = gex_filt.readLines().collect { it.trim() } as Set
             def all_gex   = gex_unf.readLines().collect { it.trim() } as Set
             def in_cells  = guide_bcs.intersect(cells).size()
             def in_any    = guide_bcs.intersect(all_gex).size()

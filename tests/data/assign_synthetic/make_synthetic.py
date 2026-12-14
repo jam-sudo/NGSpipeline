@@ -10,7 +10,7 @@ status is fixed by the design for BOTH methods with min_umi=5, min_ratio=3:
 | E1_single     | 50 (30+20) | 1  | single V1 (ratio 50)                    | single V1 (V2=1 is background) |
 | E2_multi      | 50         | 45 | multi (ratio 1.11 < 3)                  | multi (both positive)           |
 | E3_borderline | 45         | 15 | single V1 (ratio 3.0 >= 3, boundary)    | single V1 (15 is far below the 40-60 positives, so background) |
-| E4_zero       | 0          | 0  | unassigned                              | unassigned                      |
+| E4_zero       | 0          | 0  | no_guide_reads                          | no_guide_reads                  |
 | E5_tie        | 50         | 50 | multi (ratio 1.0, top1 == top2)         | multi                           |
 Deterministic (fixed pseudo-random sequence via a linear congruential generator, no numpy).
 """
@@ -53,5 +53,5 @@ with open(os.path.join(D, "library.csv"), "w", newline="") as f:
     w.writerow(["G3", "GENEB", "GTCCGTGGAGCTGGACTTCA", "V2"]); w.writerow(["G4", "GENEB", "GAAGTCCAGCTCCACGGACT", "V2"])
 with open(os.path.join(D, "expected.tsv"), "w") as f:
     f.write("cell\tthreshold_status\tthreshold_guide\tmixture_status\tmixture_guide\n")
-    f.write("E1_single\tsingle\tV1\tsingle\tV1\nE2_multi\tmulti\tV1\tmulti\tV1\nE3_borderline\tsingle\tV1\tsingle\tV1\nE4_zero\tunassigned\t-\tunassigned\t-\nE5_tie\tmulti\tV1\tmulti\tV1\n")
+    f.write("E1_single\tsingle\tV1\tsingle\tV1\nE2_multi\tmulti\tV1\tmulti\tV1\nE3_borderline\tsingle\tV1\tsingle\tV1\nE4_zero\tno_guide_reads\t-\tno_guide_reads\t-\nE5_tie\tmulti\tV1\tmulti\tV1\n")
 print(f"wrote {len(cells)} cells x {len(feats)} features, {len(entries)} entries")

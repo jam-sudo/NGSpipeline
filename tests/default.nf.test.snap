@@ -124,7 +124,7 @@
                 "reference/kb_index/t2g.txt"
             ],
             [
-                "replogle_k562_lane4_test.alive_summary.json:md5,4c12ab163da92e0241580f51669eb232",
+                "replogle_k562_lane4_test.alive_summary.json:md5,bdbac590159ad8cb1380bc4238d02df6",
                 "cells_x_genes.barcodes.txt:md5,5effecb6845365676a9fe1de41ae3067",
                 "cells_x_genes.genes.names.txt:md5,aedfdd7a240fda46350059cae1012b2a",
                 "cells_x_genes.genes.txt:md5,e6f8b480c750a55b773087559c738d34",
@@ -137,15 +137,15 @@
                 "transcripts.txt:md5,e39d18882a7d6d97c619dd9748ae5a6d",
                 "10x_fb_whitelist.txt:md5,1f2b4ba8a6fcfacf6dcf165ce09e974d",
                 "10x_feature_barcode_map.txt:md5,e18354644b3512f71533e7b5c494c698",
-                "assignment.tsv:md5,011b9f40afe27372deb1fbc25024acf9",
-                "assignment_summary.tsv:md5,c0b89671c451034a3b3a524d5197703f",
+                "assignment.tsv:md5,e9332d3fb02db9cb217256c48bfdf0b7",
+                "assignment_summary.tsv:md5,659f6bf8ee0eea4b6f949a7e06371220",
                 "adata.h5ad:md5,b1f12d1cffb0f35e2aedfb1e3f697481",
                 "cells_x_features.barcodes.txt:md5,06b48d8dfd661d6ba6791503fc537010",
                 "cells_x_features.genes.names.txt:md5,d37c3fa7318e5d13c219937cceab03a8",
                 "cells_x_features.genes.txt:md5,d37c3fa7318e5d13c219937cceab03a8",
                 "cells_x_features.mtx:md5,8773998c5a926a24c47873d804e096b1",
-                "replogle_k562_lane4_test_guide_assignment_generalstats_mqc.tsv:md5,1c61e4eef802e3ed8cfa1543c6871af2",
-                "replogle_k562_lane4_test_guide_assignment_mqc.tsv:md5,f1a9ce90763ac92e240ca0dd8cc95a59",
+                "replogle_k562_lane4_test_guide_assignment_generalstats_mqc.tsv:md5,ee2eb54121d33440db7872a25eceeec0",
+                "replogle_k562_lane4_test_guide_assignment_mqc.tsv:md5,c010784c9ab36d46ebb984d91075ad69",
                 "transcripts.txt:md5,fe6981b193031aea1c3585ef01fceeca",
                 "fastqc-status-check-heatmap.txt:md5,85752afd740d484905a144c3690ddcb2",
                 "fastqc_adapter_content_plot.txt:md5,5145dbfa8402f32e626ad26e92e7df7b",
@@ -159,8 +159,8 @@
                 "fastqc_sequence_duplication_levels_plot.txt:md5,b6cb81a336161a105b77e8e9d9a02a02",
                 "multiqc_citations.txt:md5,4c806e63a283ec1b7e78cdae3a923d4f",
                 "multiqc_fastqc.txt:md5,fd9064937a91d0f16049bee7a48b8497",
-                "multiqc_general_stats.txt:md5,a1a30a7ea5d8bd2f2c687356155afaca",
-                "multiqc_guide_assignment_status.txt:md5,8053235fd588d2e37eb91db1631e4da1",
+                "multiqc_general_stats.txt:md5,53c19f97cdd7aef5f9e8642ed8d4f345",
+                "multiqc_guide_assignment_status.txt:md5,73e754c40496d00a6bbf72e5d24e3356",
                 "multiqc_kb_quant_table.txt:md5,ea7bce96aa7591e42ebab22e4abb689b",
                 "feature_map.tsv:md5,58d32f8270814ef2427075703ff4d415",
                 "features.tsv:md5,2934e36f77298c2ef47450eeb33684f0",
@@ -177,10 +177,10 @@
                 "guide_nnz": 290
             }
         ],
-        "timestamp": "2026-09-17T00:50:35.031032",
+        "timestamp": "2026-12-11T23:59:29.30378",
         "meta": {
             "nf-test": "0.9.5",
-            "nextflow": "26.04.6"
+            "nextflow": "25.10.4"
         }
     }
 }

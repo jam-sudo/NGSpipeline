@@ -19,14 +19,14 @@ Pass a comma-separated file with a header row and these six columns:
 --input '[path to samplesheet file]'
 ```
 
-| Column           | Required            | Description                                                                                         |
-| ---------------- | ------------------- | --------------------------------------------------------------------------------------------------- |
-| `sample_id`      | yes                 | Sample name without spaces. Rows with the same `sample_id` are merged into one sample.              |
-| `gex_r1`         | yes                 | GEX library read 1 (cell barcode + UMI), `.fastq.gz` or `.fq.gz`.                                   |
-| `gex_r2`         | yes                 | GEX library read 2 (cDNA).                                                                          |
-| `guide_r1`       | on at least one row | Guide library read 1 (cell barcode + UMI).                                                          |
-| `guide_r2`       | on at least one row | Guide library read 2 (protospacer read).                                                            |
-| `expected_cells` | yes                 | Positive integer, identical on every row of a sample. Used only to report the called-cell fraction. |
+| Column           | Required            | Description                                                                                                                                                                     |
+| ---------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sample_id`      | yes                 | ASCII letters, digits, dots, underscores and dashes, starting with a letter or digit. The name `pooled` is reserved. Rows with the same `sample_id` are merged into one sample. |
+| `gex_r1`         | yes                 | GEX library read 1 (cell barcode + UMI), `.fastq.gz` or `.fq.gz`.                                                                                                               |
+| `gex_r2`         | yes                 | GEX library read 2 (cDNA).                                                                                                                                                      |
+| `guide_r1`       | on at least one row | Guide library read 1 (cell barcode + UMI).                                                                                                                                      |
+| `guide_r2`       | on at least one row | Guide library read 2 (protospacer read).                                                                                                                                        |
+| `expected_cells` | yes                 | Positive integer, identical on every row of a sample. Used only to report the called-cell fraction.                                                                             |
 
 Rules checked at start-up:
 
@@ -59,15 +59,15 @@ NT_0001,non-targeting,GATTACAGATTACAGATTAC,NT_0001
 ```
 
 - `protospacer` is the 20-nt targeting sequence as it appears in the guide read.
-- `vector_id` (optional) groups the sgRNAs of one vector, for example in dual-guide libraries; assignment is made per vector. Without it, each sgRNA is its own vector.
-- Non-targeting controls must have `target_gene` = `non-targeting`; this is the control label in the ALIVE h5ad.
+- `vector_id` (optional) groups the sgRNAs of one vector, for example in dual-guide libraries; assignment is made per vector. Without it, each sgRNA is its own vector. When supplied, every row must specify a vector. Guide IDs must be unique and contain no spaces or semicolons. Each vector must have exactly one target.
+- Non-targeting controls must have `target_gene` = `non-targeting`; the export checker requires at least one such cell per file.
 
 ## Reference
 
-Choose one:
+Choose exactly one reference source. Only `kb_workflow: standard` is supported.
 
 - `--fasta` + `--gtf`: the pipeline builds the kallisto index with `kb ref` (`reference/kb_index/`). Building a full human genome index needs a lot of memory.
-- `--reference_index <dir>`: a directory with a prebuilt kallisto index (`*.idx`) and `t2g.txt`. Use it for full human references on small machines. `bin/build_reference_index.sh <cdna.fa.gz> <ncrna.fa.gz> <outdir> [threads]` builds one from Ensembl cDNA and ncRNA FASTA with the same kallisto version the pipeline uses (needs Docker).
+- `--reference_index <dir>`: a directory with exactly one nonempty kallisto index (`*.idx`) and a nonempty `t2g.txt`. Use it for full human references on small machines. `bin/build_reference_index.sh <cdna.fa.gz> <ncrna.fa.gz> <outdir> [threads]` builds one from Ensembl cDNA and ncRNA FASTA with the same kallisto version the pipeline uses (needs Docker).
 
 ## Running the pipeline
 
@@ -83,7 +83,7 @@ nextflow run jam-sudo/ngspipeline -r <version> -profile docker \
 This will launch the pipeline with the `docker` configuration profile. See below for more information about profiles.
 
 > [!NOTE]
-> Numeric and boolean parameters given as `--name value` on the command line (`--min_ratio 3`, `--pool_alive true`) are parsed as strings and rejected by the parameter validation. Put them in a `-params-file`, or pass a boolean as a bare flag (`--pool_alive`).
+> Numeric and boolean parameters given as `--name value` on the command line (`--min_ratio 3`, `--pool_alive true`) are parsed as strings and rejected by the parameter validation. Use a `-params-file` for numeric and boolean overrides, including `pool_alive: true`.
 
 Note that the pipeline will create the following files in your working directory:
 
@@ -125,9 +125,9 @@ You can also generate such `YAML`/`JSON` files via [nf-core/launch](https://nf-c
 ### Guide assignment
 
 - `assign_method: threshold` (default): a cell is `single` when its top vector has at least `min_umi` UMIs (default 10) and at least `min_ratio` (default 3) times the UMIs of the second vector.
-- `assign_method: mixture`: a per-vector Poisson/Gaussian mixture on log2 UMI counts, as in Replogle et al. 2022; a cell is `single` when exactly one vector has posterior > 0.5. Vectors with too few cells to fit fall back to `UMI >= min_umi`.
+- `assign_method: mixture` is experimental. The per-vector model uses a count-only fallback for vectors it cannot fit. Pooling takes place after assignment.
 
-Cells that are not `single` (`multi`, `unassigned`, `no_guide_reads`) are left out of the ALIVE h5ad; `keep_nonsingle: true` keeps them for inspection with `gene` set to their status. Every barcode with guide reads is in `guides/<sample>/assignment.tsv` with its evidence columns; `no_guide_reads` marks GEX cells without any.
+The [assignment rules](methodology.md) define ambiguous evidence and fallback. Every filtered GEX cell has one assignment row. Zero counted guide UMIs yield `no_guide_reads`. Non-single cells are excluded by default. Set `keep_nonsingle: true` for inspection only.
 
 ### Updating the pipeline
 
@@ -177,7 +177,7 @@ If `-profile` is not specified, the pipeline will run locally and expect all sof
 - `test_full`
   - Settings of the full-size validation run (`10XV3`, threshold `min_umi 5`, `min_ratio 3`); supply `--input`, `--guides` and `--reference_index`
 - `local`
-  - Local executor capped at 8 CPUs and 16 GB, with per-process sizes that let QC and both counting steps run side by side
+  - Local executor with an 8 CPU / 18 GB budget and a 16 GB per-task memory limit
 - `slurm`
   - SLURM executor; needs `--slurm_partition` (and `--slurm_account` if the site requires one). Use with `singularity` or `apptainer`
 - `awsbatch`
@@ -215,7 +215,7 @@ Specify the path to a specific config file (this is a core Nextflow command). Se
 
 ### Resource requests
 
-Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) it will automatically be resubmitted with higher resources request (2 x original, then 3 x original). If it still fails after the third attempt then the pipeline execution is stopped.
+Whilst the default requirements set within the pipeline will hopefully work for most people and with most input data, you may find that you want to customise the compute resources that the pipeline requests. Each step in the pipeline has a default set of requirements for number of CPUs, memory and time. For most of the pipeline steps, if the job exits with any of the error codes specified [here](https://github.com/nf-core/rnaseq/blob/4c27ef5610c87db00c3c5a3eed10b1d161abf575/conf/base.config#L18) the default profile retries once. Resource requests and retry counts depend on the selected profile.
 
 To change the resource requests, please see the [max resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#set-max-resources) and [customise process resources](https://nf-co.re/docs/running/configuration/nextflow-for-your-system#customize-process-resources) section of the nf-core website.
 

@@ -12,6 +12,7 @@ process TO_ALIVE_H5AD {
     input:
     tuple val(meta), val(samples), path(counts_dir), path(assignment)
     val   keep_nonsingle
+    val   provenance
 
     output:
     tuple val(meta), path("${prefix}.h5ad"), emit: h5ad
@@ -24,6 +25,7 @@ process TO_ALIVE_H5AD {
     script:
     def args = task.ext.args ?: ''
     prefix   = task.ext.prefix ?: "${meta.id}"
+    def metadata = groovy.json.JsonOutput.toJson(provenance).bytes.encodeBase64().toString()
     def keep = keep_nonsingle ? '--keep-nonsingle' : ''
     def sample_ids = (samples instanceof List ? samples : [samples]).join(' ')
     """
@@ -32,9 +34,11 @@ process TO_ALIVE_H5AD {
         --assignment ${assignment} \\
         --sample ${sample_ids} \\
         --pipeline-version ${workflow.manifest.version} \\
+        --metadata ${metadata} \\
         ${keep} \\
         $args \\
         --out ${prefix}.h5ad
+    check_alive_schema.py ${prefix}.h5ad
     """
 
     stub:

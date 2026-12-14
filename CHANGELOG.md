@@ -5,6 +5,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## v1.1.0dev - [unreleased]
 
+### Changed
+
+- Count each guide feature once. Keep evidence shared across vectors in `ambiguous_umi` and exclude it from vector scores. Regenerate assignments from the original matrices to compare results.
+- Distinguish zero guide UMIs from unassigned cells. Leave `n_assigned` empty when the threshold ratio fails.
+- [ALIVE schema 2](docs/alive_schema.md) separates ratio, posterior, assignment source and fallback use. The deprecated confidence field is NaN for fallback. Each H5AD is reopened and checked before publication, including the requirement for a non-targeting control.
+- Require one complete reference source, filtered GEX output, matching sample and barcode sets, and one target per vector. Reserve `pooled` for combined exports. Reject the unsupported NAC workflow.
+- Document [validation](docs/validation.md) on archived and corrected assignments and add tests of the default thresholds, pooling and input failures.
+
 ## v1.0.6 - [2026-11-15]
 
 Documentation patch; no change to pipeline logic, parameters or outputs.

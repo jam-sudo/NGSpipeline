@@ -88,15 +88,20 @@ workflow PIPELINE_INITIALISATION {
     // Relative FASTQ paths are resolved against the samplesheet's own directory so the
     // committed test samplesheet works from any launch directory.
     def samplesheet_dir = file(input).parent
+    def rows = samplesheetToList(input, "${projectDir}/assets/schema_input.json")
+    if (!rows) { error("Samplesheet contains no samples") }
     channel
-        .fromList(samplesheetToList(input, "${projectDir}/assets/schema_input.json"))
+        .fromList(rows)
         .map {
             meta, gex_r1, gex_r2, guide_r1, guide_r2 ->
-                def gex   = [ gex_r1, gex_r2 ].collect { resolveSamplesheetPath(it, samplesheet_dir) }
-                def guide = (guide_r1 || guide_r2) ? [ guide_r1, guide_r2 ].collect { resolveSamplesheetPath(it, samplesheet_dir) } : []
-                if (guide.size() == 1) {
+                if (meta.id.equalsIgnoreCase('pooled') || !(meta.id ==~ /[A-Za-z0-9][A-Za-z0-9_.-]*/)) {
+                    error("Invalid or reserved sample_id: ${meta.id}")
+                }
+                if ((guide_r1 && !guide_r2) || (guide_r2 && !guide_r1)) {
                     error("Please check input samplesheet -> guide_r1 and guide_r2 must be given together: ${meta.id}")
                 }
+                def gex = [gex_r1, gex_r2].collect { resolveSamplesheetPath(it, samplesheet_dir) }
+                def guide = guide_r1 ? [guide_r1, guide_r2].collect { resolveSamplesheetPath(it, samplesheet_dir) } : []
                 return [ meta.id, meta, gex, guide ]
         }
         .groupTuple()
@@ -147,8 +152,8 @@ workflow PIPELINE_COMPLETION {
 def resolveSamplesheetPath(p, samplesheet_dir) {
     def s = p.toString()
     def f = (s.startsWith('/') || s =~ /^[A-Za-z][A-Za-z0-9+.-]*:\/\//) ? file(s) : file("${samplesheet_dir}/${s}")
-    if (!f.exists()) {
-        error("Please check input samplesheet -> FASTQ file does not exist: ${s} (resolved to ${f})")
+    if (!f.isFile() || !f.size()) {
+        error("Please check input samplesheet -> FASTQ is missing or empty: ${s} (resolved to ${f})")
     }
     return f
 }
