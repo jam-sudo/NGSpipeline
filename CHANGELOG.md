@@ -3,6 +3,8 @@
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## v1.2.0dev - [unreleased]
+
 ## v1.1.0 - [2026-12-13]
 
 **Migration.** Update readers that expect a fixed assignment table or H5AD column list. Recompute assignments from the guide feature matrices to apply the corrected shared-feature rule. See the [schema 2 migration guide](docs/alive_schema.md#migrating-from-106).
