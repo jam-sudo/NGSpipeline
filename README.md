@@ -15,11 +15,11 @@
 
 ## Introduction
 
-- **94.16% vector concordance at the development defaults.** In Replogle 2022 K562 essential-scale lane 4, 3,466 of 3,681 published calls matched the corrected assignment (`min_umi=10`, `min_ratio=3`). This comparison reuses the archived count matrices. [Validation](docs/validation.md)
+- **94.16% vector concordance at the 1.1.0 defaults.** In Replogle 2022 K562 essential-scale lane 4, 3,466 of 3,681 published calls matched the corrected assignment (`min_umi=10`, `min_ratio=3`). This comparison reuses the archived count matrices. [Validation](docs/validation.md)
 - **95.80% historical concordance across 12 GEM groups.** Version 0.1.0dev used `min_umi=5` and the original shared-feature rule. Of 104,551 exported singles, 31,036 (29.69%) had no published label for comparison.
 - **28 min 9 s for lane 4** on SLURM with a prebuilt reference. The historical lane 4 H5AD had identical SHA256 hashes across local Docker and two SLURM runs. [Run statistics](#run-statistics)
 
-**Latest release: tag [`1.0.6`](https://github.com/jam-sudo/ngspipeline/releases/tag/1.0.6)** (run it with `-r 1.0.6`); development continues on `dev`. This page describes the development checkout. The [1.0.6 documentation](https://github.com/jam-sudo/ngspipeline/tree/1.0.6) describes the released assignment rules and schema.
+**Latest release [1.1.0](https://github.com/jam-sudo/NGSpipeline/releases/tag/1.1.0)** introduces [ALIVE schema 2](docs/alive_schema.md#migrating-from-106). Pin the release with `-r 1.1.0`. Development continues on `dev`.
 
 **jam-sudo/ngspipeline** turns raw Perturb-seq reads into a raw-count dataset for [ALIVE](https://github.com/jam-sudo/alive): FASTQ → gene-expression (GEX) and sgRNA count matrices → per-cell guide assignment → an ALIVE-ready `.h5ad`. It is a Nextflow DSL2 pipeline built on the nf-core template and nf-core modules; the four steps that have no nf-core module are hand-written local modules.
 
@@ -72,11 +72,11 @@ docker info
 Run the released pipeline on the bundled real-read test data before using your own inputs:
 
 ```bash
-NXF_VER=25.10.4 nextflow run jam-sudo/ngspipeline -r 1.0.6 \
+NXF_VER=25.10.4 nextflow run jam-sudo/ngspipeline -r 1.1.0 \
   -profile test,docker --outdir results/test
 ```
 
-On Apple Silicon, add `emulate_amd64` to the profiles (`test,docker,emulate_amd64`) to explicitly select the amd64 containers. For a local checkout, replace `jam-sudo/ngspipeline -r 1.0.6` with `.`; this runs the checked-out code, including development changes. Keep the work directory under your home directory when using Colima so containers can access it.
+On Apple Silicon, add `emulate_amd64` to the profiles (`test,docker,emulate_amd64`) to explicitly select the amd64 containers. For a local checkout, replace `jam-sudo/ngspipeline -r 1.1.0` with `.`; this runs the checked-out code, including development changes. Keep the work directory under your home directory when using Colima so containers can access it.
 
 ### Inputs
 
@@ -110,10 +110,10 @@ Main parameters:
 | `--pool_alive`                             | `false`     | also write `alive/pooled.h5ad` across all samples (one shared reference)                                                                        |
 | `--slurm_partition`, `--slurm_account`     | —           | required by `-profile slurm` (account only if the site needs it)                                                                                |
 
-### Run from the development checkout
+### Run
 
 ```bash
-NXF_VER=25.10.4 nextflow run . -profile docker,local \
+NXF_VER=25.10.4 nextflow run jam-sudo/ngspipeline -r 1.1.0 -profile docker,local \
    --input samplesheet.csv --guides guide_library.csv \
    --reference_index /path/to/kb_index --chemistry 10XV3 \
    -params-file assign_params.yml \
@@ -192,7 +192,7 @@ Historical checks also covered resuming a run interrupted during counting (4 cac
 
 ### End-to-end validation
 
-Use the development checkout for schema 2. The production-default test uses two copies of the bundled sample to exercise the prebuilt reference, sample joins, repeated barcodes and pooled export. After running the local test profile above, run these checks with Python, NumPy, SciPy, pandas and anndata installed.
+Run these tests from the repository root. The production-default test uses two copies of the bundled sample to exercise the prebuilt reference, sample joins, repeated barcodes and pooled export. After running the local test profile above, run these checks with Python, NumPy, SciPy, pandas and anndata installed.
 
 ```bash
 python tests/test_integrity.py
@@ -210,7 +210,7 @@ NXF_VER=25.10.4 NFT_WORKDIR=testing/e2e/nf-test \
 
 On Apple Silicon use `--profile test,docker,emulate_amd64`. The test requires workflow success, 96–120 filtered GEX cells, 200 genes, 108 guide features, guide and ALIVE h5ad outputs, and matching snapshots of stable output paths and contents. It covers the single-sample threshold-assignment path with an in-pipeline reference build; pooled export and other assignment modes are covered separately by the local module tests.
 
-Every export runs the schema checker. To repeat it on a local development output, run the following command in a Python environment with `anndata`, `numpy` and `scipy`.
+Every export runs the schema checker. To repeat it on a local output, run the following command in a Python environment with `anndata`, `numpy` and `scipy`.
 
 ```bash
 python bin/check_alive_schema.py results/test/alive/replogle_k562_lane4_test.h5ad
