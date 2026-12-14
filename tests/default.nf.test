@@ -58,7 +58,7 @@ nextflow_pipeline {
         }
         then {
             assert !workflow.success
-            assert workflow.stdout.join("\n").contains("Validation of pipeline parameters failed")
+            assert (workflow.stdout + workflow.stderr).join("\n").contains("Validation of pipeline parameters failed")
         }
     }
 
@@ -84,7 +84,7 @@ nextflow_pipeline {
         }
         then {
             assert !workflow.success
-            assert workflow.stdout.join("\n").contains("Validation of pipeline parameters failed")
+            assert (workflow.stdout + workflow.stderr).join("\n").contains("Validation of pipeline parameters failed")
         }
     }
 
@@ -99,7 +99,7 @@ nextflow_pipeline {
         }
         then {
             assert !workflow.success
-            assert workflow.stdout.join("\n").contains("exactly one nonempty")
+            assert (workflow.stdout + workflow.stderr).join("\n").contains("exactly one nonempty")
         }
     }
 }
