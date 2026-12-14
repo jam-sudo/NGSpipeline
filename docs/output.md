@@ -11,7 +11,7 @@ The pipeline is built using [Nextflow](https://www.nextflow.io/) and processes d
 - [FastQC](#fastqc) - raw read QC of the GEX and guide libraries
 - [GEX quantification](#gex-quantification) - kallisto|bustools count matrices and cell calling
 - [Guide counting and assignment](#guide-counting-and-assignment) - kb kite guide counts and the per-cell vector assignment
-- [ALIVE h5ad](#alive-h5ad) - the analysis-ready AnnData file per sample (and pooled)
+- [ALIVE h5ad](#alive-h5ad) - the raw-count AnnData file per sample (and pooled)
 - [Reference indices](#reference-indices) - indices built during the run
 - [MultiQC](#multiqc) - aggregate report describing results and QC from the whole pipeline
 - [Pipeline information](#pipeline-information) - report metrics generated during the workflow execution
@@ -52,17 +52,17 @@ GEX reads are pseudoaligned with [kallisto|bustools](https://www.kallistobus.too
 <summary>Output files</summary>
 
 - `guides/<sample>/`
-  - `counts_unfiltered/cells_x_features.{mtx,barcodes.txt,genes.txt,genes.names.txt}` and `counts_unfiltered/adata.h5ad`: `kb count` kite output, all barcodes × sgRNAs.
-  - `guide_counts.h5ad`: a copy of `counts_unfiltered/adata.h5ad` (guide UMI matrix, all barcodes × sgRNAs).
+  - `counts_unfiltered/cells_x_features.{mtx,barcodes.txt,genes.txt,genes.names.txt}` and `counts_unfiltered/adata.h5ad`: `kb count` kite output, all barcodes × distinct features.
+  - `guide_counts.h5ad`: a copy of `counts_unfiltered/adata.h5ad` (guide UMI matrix, all barcodes × distinct features).
   - `10x_feature_barcode_map.txt`, `10x_fb_whitelist.txt`: the `kite:10xFB` map that translates feature-barcode reads to the GEX barcode, and its whitelist.
   - `output.bus`, `output.unfiltered.bus`, `matrix.ec`, `transcripts.txt`, `run_info.json`, `inspect.json`, `kb_info.json`: kb kite intermediates and statistics.
-  - `assignment.tsv`: one row per GEX-called cell (`counts_filtered/`) found in the guide matrix. Columns: `cell_barcode`, `guide_id` (assigned vector; `sgID_A|sgID_B` for dual-guide vectors), `target_gene`, `method`, `top1_umi`, `top2_umi`, `ratio`, `posterior` (mixture only), `status` (`single` / `multi` / `unassigned`), `top1_guide_id`, `top2_guide_id`, `n_assigned`, `total_guide_umi`.
+  - `assignment.tsv`: one row per filtered GEX barcode, including zero guide counts. Columns: `cell_barcode`, `guide_id` (assigned vector; `sgID_A|sgID_B` for dual-guide vectors), `target_gene`, `method`, `top1_umi`, `top2_umi`, `ratio`, `posterior` (mixture only), `status` (`single` / `multi` / `unassigned` / `no_guide_reads`), `top1_guide_id`, `top2_guide_id`, `n_assigned`, `total_guide_umi`, `ambiguous_umi`, `assignment_source`, `fallback_used`.
   - `assignment_summary.tsv`: method, number of cells and vectors, and the count per status (with `mixture`, also the number of fitted and fallback vectors).
   - `<sample>_guide_assignment_mqc.tsv`, `<sample>_guide_assignment_generalstats_mqc.tsv`: tables for the MultiQC guide-assignment section.
 
 </details>
 
-Guide UMIs are summed per vector (`vector_id` of the guide library). With `--assign_method threshold`, a cell is `single` when the top vector has at least `min_umi` UMIs and at least `min_ratio` times the UMIs of the second vector; with `mixture`, when exactly one vector has posterior > 0.5. See [usage](usage.md#guide-assignment).
+Uniquely attributable guide UMIs are summed per vector (`vector_id` of the guide library). With `--assign_method threshold`, a cell is `single` when the top vector has at least `min_umi` UMIs and at least `min_ratio` times the UMIs of the second vector. With experimental `mixture`, exactly one vector must pass its fitted posterior cutoff or its count-only fallback. See [assignment rules](methodology.md).
 
 ### ALIVE h5ad
 

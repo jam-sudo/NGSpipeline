@@ -4,13 +4,14 @@
     "title": "jam-sudo/ngspipeline pipeline - params.input schema",
     "description": "Schema for the file provided with params.input: Perturb-seq samples with their gene-expression (GEX) and guide (sgRNA) library FASTQs. Several rows may share a sample_id (one per sequencing run/lane); their GEX pairs are merged, and guide pairs may be given on any subset of those rows. Relative paths are resolved against the samplesheet's directory.",
     "type": "array",
+    "minItems": 1,
     "items": {
         "type": "object",
         "properties": {
             "sample_id": {
                 "type": "string",
-                "pattern": "^\\S+$",
-                "errorMessage": "sample_id must be provided and cannot contain spaces",
+                "pattern": "^(?!pooled$)[A-Za-z0-9][A-Za-z0-9_.-]*$",
+                "errorMessage": "Start sample_id with a letter or digit, use letters, digits, dot, dash or underscore, and avoid pooled",
                 "meta": ["id"]
             },
             "gex_r1": {

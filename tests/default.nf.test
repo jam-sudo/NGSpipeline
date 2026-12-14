@@ -29,6 +29,11 @@ nextflow_pipeline {
             def (gbc, gfeat, gnnz) = guide_header.trim().split(/\s+/).collect { it as int }
             assert gfeat == 108   // rows of assets/guide_library_test.csv
             assert path("$outputDir/alive/replogle_k562_lane4_test.h5ad").exists()
+            def summary = path("$outputDir/alive/replogle_k562_lane4_test.alive_summary.json").json
+            assert summary.cells_written == 94
+            assert summary.status_counts.no_guide_reads == 4
+            assert summary.status_counts.unassigned == 21
+            assert summary.control_cells == 21
             assertAll(
                 { assert snapshot(
                     // pipeline versions.yml file for multiqc from which Nextflow version is removed because we test pipelines on multiple Nextflow versions
@@ -41,6 +46,60 @@ nextflow_pipeline {
                     [cells: cells, genes: genes, nnz: nnz, guide_barcodes: gbc, guide_features: gfeat, guide_nnz: gnnz]
                 ).match() }
             )
+        }
+    }
+
+    test("an incomplete FASTA/GTF pair is rejected") {
+        when {
+            params {
+                outdir = "$outputDir"
+                gtf = null
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join("\n").contains("Validation of pipeline parameters failed")
+        }
+    }
+
+    test("NAC is rejected before quantification") {
+        when {
+            params {
+                outdir = "$outputDir"
+                kb_workflow = "nac"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stderr.join("\n").contains("kb_workflow")
+        }
+    }
+
+    test("prebuilt and source references cannot be mixed") {
+        when {
+            params {
+                outdir = "$outputDir"
+                reference_index = "${projectDir}/assets/test_data/ref"
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join("\n").contains("Validation of pipeline parameters failed")
+        }
+    }
+
+    test("prebuilt reference requires one index") {
+        when {
+            params {
+                outdir = "$outputDir"
+                reference_index = "${projectDir}/tests/data/invalid_reference"
+                fasta = null
+                gtf = null
+            }
+        }
+        then {
+            assert !workflow.success
+            assert workflow.stdout.join("\n").contains("exactly one nonempty")
         }
     }
 }

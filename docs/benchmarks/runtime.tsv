@@ -1,0 +1,5 @@
+version	scope	profile	wall_seconds	peak_process_gb	note
+0.1.0dev	lane_4	local,docker	8567	15.9	includes interrupted FastQC attempt
+0.1.0dev	lane_4	slurm,singularity	1689	35.7	prebuilt index
+0.1.0dev	test	local,docker	93	NA	bundled sample
+0.1.0dev	test	local,singularity	155	8.8	Apptainer

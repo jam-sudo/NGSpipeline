@@ -17,14 +17,17 @@ def counts(sample, cells, entries):
         f.write("%%MatrixMarket matrix coordinate real general\n%\n"); f.write(f"{len(cells)} {len(genes)} {len(entries)}\n")
         for r, c, v in entries: f.write(f"{r} {c} {v}\n")
 def assignment(sample, rows):
-    hdr = ["cell_barcode", "guide_id", "target_gene", "method", "top1_umi", "top2_umi", "ratio", "posterior", "status", "top1_guide_id", "top2_guide_id", "n_assigned", "total_guide_umi"]
+    hdr = ["cell_barcode", "guide_id", "target_gene", "method", "top1_umi", "top2_umi", "ratio", "posterior", "status", "top1_guide_id", "top2_guide_id", "n_assigned", "total_guide_umi", "ambiguous_umi", "assignment_source", "fallback_used"]
     with open(os.path.join(here, f"{sample}.assignment.tsv"), "w") as f:
         f.write("\t".join(hdr) + "\n")
-        for r in rows: f.write("\t".join(str(x) for x in r) + "\n")
+        for r in rows:
+            r.extend([0, "threshold" if r[12] else "none", 0])
+            f.write("\t".join(str(x) for x in r) + "\n")
 counts("s1", ["c1", "c2", "c3", "c4"], [(1, 1, 5), (1, 2, 1), (2, 2, 3), (3, 3, 7), (4, 1, 2)])
 assignment("s1", [["c1", "V_A", "GENEA", "threshold", 20, 2, 10.0, "", "single", "V_A", "V_B", 1, 22],
                   ["c2", "V_NT", "non-targeting", "threshold", 15, 0, "inf", "", "single", "V_NT", "", 1, 15],
-                  ["c3", "", "", "threshold", 12, 11, 1.09, "", "multi", "V_A", "V_B", 2, 23]])
+                  ["c3", "", "", "threshold", 12, 11, 1.09, "", "multi", "V_A", "V_B", "", 23],
+                  ["c4", "", "", "threshold", 0, 0, 0, "", "no_guide_reads", "", "", 0, 0]])
 counts("s2", ["c1", "c5", "c6"], [(1, 2, 4), (2, 1, 6), (2, 3, 1), (3, 3, 2)])
 assignment("s2", [["c1", "V_B", "GENEB", "threshold", 30, 1, 30.0, "", "single", "V_B", "V_A", 1, 31],
                   ["c5", "V_A", "GENEA", "threshold", 18, 3, 6.0, "", "single", "V_A", "V_B", 1, 21],

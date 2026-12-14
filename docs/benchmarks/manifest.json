@@ -1,0 +1,90 @@
+{
+    "dataset": "Replogle 2022 K562 day-6 essential, GEM groups 1-12",
+    "reference": "Ensembl 116 GRCh38 cDNA + ncRNA",
+    "chemistry": "10XV3",
+    "quantifier": "kb-python 0.28.2",
+    "method": "threshold",
+    "min_ratio": 3,
+    "archive_version": "0.1.0dev",
+    "corrected_version": "1.1.0dev",
+    "corrected_lanes": [4],
+    "sha256": {
+        "archive_pooled": "ce24bff91fca6907bb4c2c1955fb436e081bcb2511516ea683c81f5f584f2da2",
+        "archive_lane4": "305e31d1fa50bdcd12d2a82cef6ebf516e92c8c7d17f69eb5a02af09312a6b45",
+        "guide_library": "ea777b70c53a102f661d39d3d9efeede37faa1fabfdf26122ff5d43b8be93e5f",
+        "lane4_features": "0de69cd07b6cce989e4ef9891b3872ab582ccb542d8657b4ff24a7d5df3e6d91",
+        "lane4_gex_barcodes": "0314a072ca03e17660471717980f5e7398f1281f804a4223a5aea389b13d74fa",
+        "lane4_feature_map": "d12a8984ea6d47aa866087cdc2529beac7ccc57d3416bc74283d042b1d124aa7",
+        "corrected_assignment_script": "88a55681ed9c187581953ab2520581893d2753775d7442b8dab187813b2148a4",
+        "library_parser": "8180822fec9be9a781c0c396a0fa0cbbd44307de83e85a02432709b0324aee66",
+        "lane4_corrected_min_umi_5": "443a0644ef1525780a49ba7171bb8de1ee85bc185b0993756c7d56bc78ea1232",
+        "lane4_corrected_min_umi_10": "6b8b969358415357054d566e185eadd4868a57bff6fd65222bf1427cd8cdaa87",
+        "lane4_guide_barcodes": "aa074056073d94d5b6470fbe1362e042a3a4e8ff664771d099893dd3122ba7fa",
+        "lane4_feature_names": "66e56437110f5209f82e44df3b4ed2ab6120d31b60e65adf4e05c6c2c018b7d3",
+        "concordance.tsv": "0695891384e52dbe88eb40817335578469e2ea10c10efbb196fd869deb84f037",
+        "population_summary.tsv": "8d2434093f992250cb52a55e9319503df63be4909b962e150eb017f99d4e63f8",
+        "summarize.py": "60fc1b2507fa03a0254296398a94fc88a1d98d6cf5927abf3d64cacab4973dad"
+    },
+    "lanes": [
+        {
+            "lane": 1,
+            "archive_sha256": "aead0fe67e25ddc4c64b806064f143f281187b5c1915917402061f22986eafec",
+            "authors_sha256": "9f90f62dd8a95f4645097db7d0ad63dd30a7415c5e0dcdfd3bcf9d32272a9afd"
+        },
+        {
+            "lane": 2,
+            "archive_sha256": "a9bd4722cf7d5355be999c0d99254aef14833ddb60fcf9062d79d00736e60326",
+            "authors_sha256": "85b2bb28c360a472ea1f4fd020ef02e69f5dfca2572ea13fe4ffaea2ab2d4324"
+        },
+        {
+            "lane": 3,
+            "archive_sha256": "a6e2325d28da830a4b166fb27e85ab1f1544f58354f985bd0fb04fe985f8bfbe",
+            "authors_sha256": "3df3b5942cb7a5893534c3ac602b6049d336b5d949da350620c879ada1e197f8"
+        },
+        {
+            "lane": 4,
+            "archive_sha256": "cf5a17a1444e4d487f61ca59d1ab07c8fcbacf7b7f9be5030b988a8bbc63d03b",
+            "authors_sha256": "f68f9977905936717d8acd88bb48262951320e3e3c6cb4de5a166ed5d3e4dfdf"
+        },
+        {
+            "lane": 5,
+            "archive_sha256": "e2261a6bed7e4d522c4cbb9f6f828b868644a0064276b6a5e9efcc8847aad874",
+            "authors_sha256": "27445b7d076b4118800e346d039c6ff6f80a5a034ecde00aabac484604ebdc54"
+        },
+        {
+            "lane": 6,
+            "archive_sha256": "ab0ea4079fbe49f46110c30196f1b8ce647002d19122c8483179ff4a80f3822a",
+            "authors_sha256": "89bdfa7a928df659c7e418bd670425e97416f169365cca3dd57fad773313fd81"
+        },
+        {
+            "lane": 7,
+            "archive_sha256": "00e8a58e8b36df74a6ddb4a465a6dd61f53417324765d0c47cbbfa0514d31405",
+            "authors_sha256": "f096368b4b5d86e89c7e00fbff6c39f53be4724bebc30004b59a9fd5dda18c58"
+        },
+        {
+            "lane": 8,
+            "archive_sha256": "365d11e121849393150830ca46b8016c10b3d60445a03eb4b5f988df99c264ae",
+            "authors_sha256": "a34c86404733978ed9b1074dbdbeea56b8aa7606ffc6b87bc2d2606467a9f2bc"
+        },
+        {
+            "lane": 9,
+            "archive_sha256": "96905418c698fbcc9e12f857be1956f7761f1f4ae909d400b489a29e5f98081c",
+            "authors_sha256": "2ef19fc37499caa6c2f312135e5452f760c050c09e2045365833af29748280cb"
+        },
+        {
+            "lane": 10,
+            "archive_sha256": "d704fe82ebb13eabd23e44862fb75180b9eb4ca20cd483091f224e10ecc71fcb",
+            "authors_sha256": "7067a89af70995f52d90656cb73b35bd321b67e7f2bb7e8e41f3c3280b5c2d00"
+        },
+        {
+            "lane": 11,
+            "archive_sha256": "f18082f41b3f7897a2cb03dd7a37b886243cf15e6e76020fcf9d58acbed0aa1f",
+            "authors_sha256": "40efbd2fe84020c4f8d029fda58cfa936b6e7391c7edefe5af2b4978aab4fcf0"
+        },
+        {
+            "lane": 12,
+            "archive_sha256": "e7a27063f0cbd0ae368ae6e21e40ebd86deee577d841e4f0e04ba5cfe63c8a60",
+            "authors_sha256": "e1c5360162bba4da40257c39fcd41864f153d3488ce861889345db83b3bb235e"
+        }
+    ]
+}

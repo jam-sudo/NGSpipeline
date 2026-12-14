@@ -27,33 +27,7 @@ process GUIDE_INDEX {
     script:
     def args = task.ext.args ?: ''
     """
-    # protospacers shared by several guides are indexed once under a joined name (A+B);
-    # feature_map.tsv keeps the original guide ids and target genes for downstream steps
-    python3 - <<'PY'
-    import csv, collections, sys
-    rows = list(csv.DictReader(open("${guide_library}")))
-    need = {"guide_id", "target_gene", "protospacer"}
-    if not need <= set(rows[0].keys()):
-        sys.exit(f"guide library must have columns {sorted(need)}; got {list(rows[0].keys())}")
-    by_seq = collections.OrderedDict()
-    lengths = collections.Counter()
-    for r in rows:
-        seq = r["protospacer"].strip().upper()
-        if not seq or set(seq) - set("ACGT"):
-            sys.exit(f"invalid protospacer for {r['guide_id']}: {seq!r}")
-        lengths[len(seq)] += 1
-        by_seq.setdefault(seq, []).append(r)
-    if len(lengths) != 1:
-        sys.exit(f"protospacers must all have the same length for a kite index; found lengths {dict(lengths)}")
-    dup = sum(1 for v in by_seq.values() if len(v) > 1)
-    with open("features.tsv", "w") as f, open("feature_map.tsv", "w") as m:
-        m.write("feature\\tguide_ids\\ttarget_genes\\n")
-        for seq, rs in by_seq.items():
-            name = "+".join(r["guide_id"] for r in rs)
-            f.write(f"{seq}\\t{name}\\n")
-            m.write(name + "\\t" + ";".join(r["guide_id"] for r in rs) + "\\t" + ";".join(dict.fromkeys(r["target_gene"] for r in rs)) + "\\n")
-    print(f"guide library: {len(rows)} guides, {len(by_seq)} unique protospacers of length {list(lengths)[0]}, {dup} shared sequences merged", file=sys.stderr)
-    PY
+    guide_library.py "${guide_library}"
 
     kb ref \\
         --workflow kite \\

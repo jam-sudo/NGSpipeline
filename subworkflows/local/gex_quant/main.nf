@@ -30,11 +30,13 @@ workflow GEX_QUANT {
     if (reference_index) {
         def ref_dir = file(reference_index, checkIfExists: true)
         def idx_files = file("${ref_dir}/*.idx")
-        if (!idx_files) {
-            error("--reference_index ${reference_index} contains no *.idx file")
+        def indices = idx_files instanceof List ? idx_files : [idx_files]
+        def mapping = file("${ref_dir}/t2g.txt", checkIfExists: true)
+        if (indices.size() != 1 || !indices[0].isFile() || !indices[0].size() || !mapping.isFile() || !mapping.size()) {
+            error("--reference_index requires exactly one nonempty *.idx and a nonempty t2g.txt")
         }
-        ch_index = channel.value([ [ id: ref_dir.name ], idx_files instanceof List ? idx_files[0] : idx_files ])
-        ch_t2g   = channel.value(file("${ref_dir}/t2g.txt", checkIfExists: true))
+        ch_index = channel.value([ [ id: ref_dir.name ], indices[0] ])
+        ch_t2g = channel.value(mapping)
     } else {
         KALLISTOBUSTOOLS_REF(ch_fasta, ch_gtf, workflow_mode)
         ch_index = KALLISTOBUSTOOLS_REF.out.index
@@ -56,8 +58,8 @@ workflow GEX_QUANT {
     def ch_dims = KALLISTOBUSTOOLS_COUNT.out.count
         .map { meta, count_dir ->
             def mtx = file("${count_dir}/counts_filtered/cells_x_genes.mtx")
-            if (!mtx.exists()) {
-                mtx = file("${count_dir}/counts_unfiltered/cells_x_genes.mtx")
+            if (!mtx.isFile() || !mtx.size()) {
+                error("Missing filtered GEX matrix for ${meta.id}")
             }
             // Matrix Market: skip '%' comment lines (bounded scan; strict syntax has no while loops)
             def header = mtx.withReader { r ->

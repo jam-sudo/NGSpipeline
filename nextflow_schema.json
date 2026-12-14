@@ -19,7 +19,7 @@
                     "schema": "assets/schema_input.json",
                     "mimetype": "text/csv",
                     "pattern": "^\\S+\\.csv$",
-                    "description": "Samplesheet CSV: sample_id,gex_r1,gex_r2,guide_r1,guide_r2,expected_cells (one Perturb-seq sample per row).",
+                    "description": "Samplesheet CSV: sample_id,gex_r1,gex_r2,guide_r1,guide_r2,expected_cells (one sequencing run per row).",
                     "help_text": "Columns: `sample_id` (no spaces), `gex_r1`/`gex_r2` (10x gene-expression library R1 = barcode+UMI, R2 = cDNA), `guide_r1`/`guide_r2` (sgRNA feature-barcode library R1 = barcode+UMI, R2 = protospacer read), `expected_cells` (positive integer). Relative paths are resolved against the samplesheet's directory.",
                     "fa_icon": "fas fa-file-csv"
                 },
@@ -86,13 +86,20 @@
                 "kb_workflow": {
                     "type": "string",
                     "default": "standard",
-                    "enum": ["standard", "nac"],
-                    "description": "kb-python workflow for reference and counting.",
+                    "enum": ["standard"],
+                    "description": "Only standard is supported. NAC matrices are not supported.",
                     "hidden": true,
                     "fa_icon": "fas fa-cogs"
                 }
             },
-            "required": ["chemistry"]
+            "required": ["chemistry"],
+            "oneOf": [
+                { "required": ["fasta", "gtf"], "not": { "required": ["reference_index"] } },
+                {
+                    "required": ["reference_index"],
+                    "not": { "anyOf": [{ "required": ["fasta"] }, { "required": ["gtf"] }] }
+                }
+            ]
         },
         "guide_assignment_options": {
             "title": "Guide assignment options",
@@ -104,13 +111,13 @@
                     "type": "string",
                     "default": "threshold",
                     "enum": ["threshold", "mixture"],
-                    "description": "threshold: top-1 UMI >= min_umi and top-1/top-2 >= min_ratio -> single. mixture: per-vector Poisson/Gaussian mixture on log2 UMI (Replogle et al.), posterior > 0.5; single = exactly one vector.",
+                    "description": "threshold: top-1 UMI >= min_umi and top-1/top-2 >= min_ratio -> single. experimental mixture: per-vector Poisson/Gaussian mixture on log2 UMI (Replogle et al.), posterior > 0.5; single = exactly one vector.",
                     "fa_icon": "fas fa-cogs"
                 },
                 "min_umi": {
                     "type": "number",
                     "minimum": 0,
-                    "description": "Minimum top-1 vector UMI count for a cell to be assigned (threshold method; fallback for unfittable vectors in mixture). Default 10 = above the 99th percentile of the top-1 vector UMI in empty droplets of the reference sample.",
+                    "description": "Minimum top-1 vector UMI count for a cell to be assigned (threshold method; fallback for unfittable vectors in mixture). Default 10 = above the 99th percentile of the top-1 vector UMI among guide-positive barcodes outside filtered GEX in the historical lane 4 run.",
                     "fa_icon": "fas fa-sort-numeric-up",
                     "default": 10
                 },
@@ -124,7 +131,7 @@
                 "keep_nonsingle": {
                     "type": "boolean",
                     "default": false,
-                    "description": "Keep multi/unassigned cells in the ALIVE h5ad with gene set to their status (inspection only). Default: exclude them.",
+                    "description": "Keep multi, unassigned and no_guide_reads cells in the ALIVE h5ad with gene set to their status (inspection only). Default: exclude them.",
                     "fa_icon": "fas fa-filter"
                 },
                 "pool_alive": {

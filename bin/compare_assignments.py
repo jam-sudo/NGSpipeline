@@ -13,11 +13,21 @@ Categories for cells in both tables (authors' call is always a single vector):
   discordant_vector     pipeline single, different vector and gene
   multi_pipeline        pipeline multi (authors single): top-1 is the authors' vector or not (sub-flag)
   unassigned_threshold  pipeline unassigned with top-1 == authors' vector but top-1 UMI < min_umi (threshold boundary)
-  unassigned_other      pipeline unassigned, top-1 differs or no guide reads
+  unassigned_other      pipeline unassigned, other reason
+  no_guide_reads        no counted guide UMIs
 Cells only in the authors' table: not_called_by_pipeline (barcode absent from the GEX filtered matrix)
 or filtered_by_pipeline (present in unfiltered but not in filtered). Cells only in the pipeline: not_in_authors.
 """
 import argparse, csv, collections
+
+
+def read_calls(path, key):
+    with open(path) as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    calls = {r[key]: r for r in rows}
+    if not calls or len(calls) != len(rows) or "" in calls:
+        raise ValueError(f"empty table or missing/duplicate barcodes in {path}")
+    return calls
 
 
 def main():
@@ -32,8 +42,8 @@ def main():
     ap.add_argument("--discordant-out", help="TSV of every non-concordant cell")
     a = ap.parse_args()
 
-    pipe = {r["cell_barcode"]: r for r in csv.DictReader(open(a.assignment), delimiter="\t")}
-    auth = {r["barcode16"]: r for r in csv.DictReader(open(a.authors), delimiter="\t")}
+    pipe = read_calls(a.assignment, "cell_barcode")
+    auth = read_calls(a.authors, "barcode16")
     unf = set(l.strip() for l in open(a.unfiltered_barcodes)) if a.unfiltered_barcodes else None
     filt = set(l.strip() for l in open(a.filtered_barcodes)) if a.filtered_barcodes else set(pipe)
 
@@ -48,9 +58,13 @@ def main():
         if st == "single":
             cat = "concordant" if pv == av else ("concordant_gene" if pg == ag else "discordant_vector")
         elif st == "multi":
-            cat = "multi_pipeline_top1_matches" if pv == av else ("multi_pipeline_top2_matches" if top2 == av else "multi_pipeline_other")
+            cat = "multi_pipeline_top1_matches" if top1v == av else ("multi_pipeline_top2_matches" if top2 == av else "multi_pipeline_other")
+        elif st == "no_guide_reads":
+            cat = st
+        elif st == "unassigned":
+            cat = "unassigned_threshold" if (p["method"] == "threshold" and top1v == av and 0 < t1 < a.min_umi) else "unassigned_other"
         else:
-            cat = "unassigned_threshold" if (top1v == av and 0 < t1 < a.min_umi) else "unassigned_other"
+            raise ValueError(f"unknown status: {st}")
         cats[cat] += 1
         if cat != "concordant":
             rows.append([b, cat, av, ag, st, pv or top1v, pg, p["top1_umi"], p["top2_umi"], p["ratio"], top2])
@@ -61,21 +75,25 @@ def main():
             cat = "not_called_by_pipeline"
         cats[cat] += 1
         rows.append([b, cat, auth[b]["sgID_AB"], auth[b]["gene"], "", "", "", "", "", "", ""])
-    for b in sorted(set(pipe) - set(auth)):
-        cats["not_in_authors"] += 1
+    cats["not_in_authors"] = len(set(pipe) - set(auth))
     n_common = len(common)
     single = sum(1 for b in common if pipe[b]["status"] == "single")
     conc = cats["concordant"]
+    def percent(count, total):
+        return f"{100*count/total:.2f}%" if total else "n/a"
+
     with open(a.out, "w") as o:
         o.write(f"## Guide assignment vs authors {a.label}\n\n")
         o.write(f"| quantity | value |\n| --- | --- |\n")
         o.write(f"| authors' cells (GEM group) | {len(auth)} |\n| pipeline cells (GEX filtered) | {len(pipe)} |\n| common barcodes | {n_common} |\n")
-        o.write(f"| pipeline single among common | {single} ({100*single/max(n_common,1):.1f}%) |\n")
-        o.write(f"| concordant (single, same vector) | {conc} = {100*conc/max(n_common,1):.1f}% of common, {100*conc/max(single,1):.1f}% of pipeline-single |\n")
-        o.write(f"| concordant at gene level (same target gene) | {conc + cats['concordant_gene']} ({100*(conc+cats['concordant_gene'])/max(n_common,1):.1f}% of common) |\n\n")
+        o.write(f"| pipeline single among common | {single} ({percent(single, n_common)}) |\n")
+        o.write(f"| concordant (single, same vector) | {conc} = {percent(conc, n_common)} of common, {percent(conc, single)} of common singles |\n")
+        o.write(f"| concordant at gene level (same target gene) | {conc + cats['concordant_gene']} ({percent(conc + cats['concordant_gene'], n_common)} of common) |\n\n")
         o.write("| category | cells | % of common |\n| --- | --- | --- |\n")
         for k, v in sorted(cats.items(), key=lambda kv: -kv[1]):
-            o.write(f"| {k} | {v} | {100*v/max(n_common,1):.1f} |\n")
+            outside = k in {"not_in_authors", "not_called_by_pipeline", "filtered_by_pipeline"}
+            share = "n/a" if outside else percent(v, n_common)
+            o.write(f"| {k} | {v} | {share} |\n")
     if a.discordant_out:
         with open(a.discordant_out, "w", newline="") as o:
             w = csv.writer(o, delimiter="\t", lineterminator="\n")

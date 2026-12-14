@@ -1,0 +1,7 @@
+version	scope	profile	sha256
+0.1.0dev	lane_4	local,docker	305e31d1fa50bdcd12d2a82cef6ebf516e92c8c7d17f69eb5a02af09312a6b45
+0.1.0dev	lane_4	slurm,singularity	305e31d1fa50bdcd12d2a82cef6ebf516e92c8c7d17f69eb5a02af09312a6b45
+0.1.0dev	lane_4_in_pool12	slurm,singularity	305e31d1fa50bdcd12d2a82cef6ebf516e92c8c7d17f69eb5a02af09312a6b45
+0.1.0dev	test	test,docker	a801cc23a85d20c3e5122f88da84dbf1dcc9886a6a44cd0330cdd6fd10816427
+0.1.0dev	test	test,singularity	a801cc23a85d20c3e5122f88da84dbf1dcc9886a6a44cd0330cdd6fd10816427
+0.1.0dev	test	test,slurm,singularity	a801cc23a85d20c3e5122f88da84dbf1dcc9886a6a44cd0330cdd6fd10816427
